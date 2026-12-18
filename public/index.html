@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cubiczan Governed Market-Intelligence Agent · Bittensor</title>
+<style>
+  :root { --bg:#0b1020; --card:#141b33; --ink:#e8ecf8; --muted:#9aa6c7; --ok:#3ecf8e; --warn:#f5b942; --bad:#f0647a; --accent:#6ea8ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:28px 32px 8px; }
+  header h1 { margin:0 0 6px; font-size:26px; }
+  header p { margin:0; color:var(--muted); }
+  main { display:grid; grid-template-columns: 360px 1fr; gap:20px; padding:20px 32px 40px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border-radius:14px; padding:18px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; }
+  input, select, textarea { width:100%; background:#0e1530; color:var(--ink); border:1px solid #26325c; border-radius:8px; padding:10px; font:inherit; }
+  textarea { min-height:80px; }
+  button { margin-top:14px; width:100%; padding:11px; border:0; border-radius:8px; background:var(--accent); color:#06102a; font-weight:700; cursor:pointer; }
+  .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-weight:700; font-size:13px; }
+  .APPROVE { background:rgba(62,207,142,.18); color:var(--ok); }
+  .REVIEW { background:rgba(245,185,66,.18); color:var(--warn); }
+  .BLOCK { background:rgba(240,100,122,.18); color:var(--bad); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:6px 8px; border-bottom:1px solid #22305a; vertical-align:top; }
+  .PASS { color:var(--ok); } td.REVIEW, .s-REVIEW { color:var(--warn); } td.BLOCK { color:var(--bad); }
+  code { font-size:12px; color:var(--muted); word-break:break-all; }
+  h3 { margin:18px 0 8px; font-size:15px; }
+  ul { padding-left:18px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cubiczan Governed Market-Intelligence Agent</h1>
+  <p>Bittensor subnets Desearch (SN22) · Synth (SN50) · Chutes (SN64), wrapped in deterministic governance gates and a hash-chained audit ledger. Demo runs in mock mode with recorded subnet responses.</p>
+</header>
+<main>
+  <section class="card">
+    <label for="q">Market-intelligence question</label>
+    <textarea id="q">What is the near-term outlook for US retail sales and consumer spending?</textarea>
+    <label for="asset">Forecast asset (Synth SN50)</label>
+    <input id="asset" value="SPY" />
+    <label for="scenario">Model-output scenario (mock Chutes)</label>
+    <select id="scenario">
+      <option value="clean">Clean, fully cited brief</option>
+      <option value="unsupported">Brief with ungrounded claims</option>
+      <option value="advice">Brief containing investment advice</option>
+      <option value="injected">Brief echoing injected instructions</option>
+    </select>
+    <button id="run">Run governed query</button>
+    <p class="muted" id="status"></p>
+  </section>
+  <section class="card" id="out"><p class="muted">Run a query to see the evidence, governance verdict, released brief and audit chain.</p></section>
+</main>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+document.getElementById("run").onclick = async () => {
+  const status = document.getElementById("status");
+  status.textContent = "Running…";
+  const res = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+    query: document.getElementById("q").value, asset: document.getElementById("asset").value, scenario: document.getElementById("scenario").value }) });
+  const r = await res.json();
+  status.textContent = "";
+  const f = r.forecast || {};
+  document.getElementById("out").innerHTML = `
+    <div><span class="pill ${r.decision}">${r.decision}</span> <span class="muted">mode: ${esc(r.mode)}</span></div>
+    <h3>Subnets used</h3>
+    <div>${r.subnetsUsed.map((s) => `<span class="pill" style="background:#1d2750">${esc(s.name)} SN${s.netuid}${s.ok ? "" : " ✗"}</span>`).join(" ")}</div>
+    <div class="grid2">
+      <div>
+        <h3>Evidence (Desearch SN22)</h3>
+        <ul>${r.evidence.map((e, i) => `<li>[${i + 1}] <a style="color:#9cc2ff" href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></li>`).join("")}</ul>
+        ${r.quarantined.length ? `<p class="muted">Quarantined: ${r.quarantined.map((q) => esc(q.url) + " (" + esc(q.reason) + ")").join("; ")}</p>` : ""}
+        <h3>Forecast (Synth SN50)</h3>
+        <p class="muted">${f.available ? `${esc(f.asset)} ${esc(f.horizon)}: median move ${f.medianMovePct}%, 90% band width ${f.bandWidthPct}% of price` : "unavailable"}</p>
+      </div>
+      <div>
+        <h3>Governance gates</h3>
+        <table><tr><th>Gate</th><th>Status</th><th>Detail</th></tr>
+        ${r.rules.map((g) => `<tr><td>${esc(g.id)}</td><td class="${g.status}">${g.status}</td><td>${esc(g.detail)}</td></tr>`).join("")}</table>
+      </div>
+    </div>
+    <h3>Released brief</h3>
+    ${r.released ? `<p>${esc(r.released.summary)}</p><ul>${r.released.claims.map((c) => `<li>${esc(c.text)} [${c.citations.join(", ")}]</li>`).join("")}</ul>
+      ${r.released.withheldClaims.length ? `<p class="muted">Withheld ungrounded claims: ${r.released.withheldClaims.map((c) => esc(c.text)).join(" | ")}</p>` : ""}
+      <p class="muted">${esc(r.released.disclaimer)}</p>` : `<p class="muted">Withheld by governance (decision BLOCK).</p>`}
+    <h3>Audit ledger (hash chain)</h3>
+    <p class="muted">${r.audit.verification.ok ? "VERIFIED" : "FAILED"} · ${r.audit.verification.entries} entries · head <code>${esc(r.audit.verification.head)}</code></p>
+    <table><tr><th>#</th><th>Type</th><th>Hash</th></tr>${r.audit.entries.map((e) => `<tr><td>${e.seq}</td><td>${esc(e.type)}</td><td><code>${esc(e.hash)}</code></td></tr>`).join("")}</table>
+  `;
+};
+</script>
+</body>
+</html>

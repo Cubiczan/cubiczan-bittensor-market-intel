@@ -1,0 +1,27 @@
+{
+  "name": "cubiczan-governed-market-intelligence-bittensor",
+  "version": "0.1.0",
+  "description": "Cubiczan Governed Market-Intelligence Agent: multi-subnet Bittensor research agent (Desearch SN22, Synth SN50, Chutes SN64) with deterministic governance gates and a hash-chained audit trail.",
+  "type": "module",
+  "main": "src/cli.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "demo": "node src/cli.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "bittensor",
+    "subnet",
+    "desearch",
+    "synth",
+    "chutes",
+    "ai-agents",
+    "governance",
+    "audit-trail",
+    "cubiczan"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
