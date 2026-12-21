@@ -5,38 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Cubiczan Governed Market-Intelligence Agent · Bittensor</title>
 <style>
-  :root { --bg:#0b1020; --card:#141b33; --ink:#e8ecf8; --muted:#9aa6c7; --ok:#3ecf8e; --warn:#f5b942; --bad:#f0647a; --accent:#6ea8ff; }
+  :root { --bg:#0b1020; --card:#141b33; --card2:#10172d; --ink:#e8ecf8; --muted:#9aa6c7; --ok:#3ecf8e; --warn:#f5b942; --bad:#f0647a; --accent:#6ea8ff; --border:#22305a; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  header { padding:28px 32px 8px; }
-  header h1 { margin:0 0 6px; font-size:26px; }
-  header p { margin:0; color:var(--muted); }
-  main { display:grid; grid-template-columns: 360px 1fr; gap:20px; padding:20px 32px 40px; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  .card { background:var(--card); border-radius:14px; padding:18px; }
-  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; }
-  input, select, textarea { width:100%; background:#0e1530; color:var(--ink); border:1px solid #26325c; border-radius:8px; padding:10px; font:inherit; }
-  textarea { min-height:80px; }
-  button { margin-top:14px; width:100%; padding:11px; border:0; border-radius:8px; background:var(--accent); color:#06102a; font-weight:700; cursor:pointer; }
+  header { padding:24px 32px 12px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+  header h1 { margin:0 0 6px; font-size:24px; letter-spacing:-0.01em; }
+  header p { margin:0; color:var(--muted); max-width:780px; font-size:14px; line-height:1.45; }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .badge { font-size:12px; padding:5px 10px; border-radius:999px; background:#1a2448; color:#bcd4ff; border:1px solid #2b3b70; text-decoration:none; font-weight:600; }
+  main { display:grid; grid-template-columns: 360px 1fr; gap:20px; padding:20px 32px 40px; max-width:1440px; margin:0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding:16px; } header { padding:18px 16px; } }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; font-weight:600; }
+  input, select, textarea { width:100%; background:#0e1530; color:var(--ink); border:1px solid #26325c; border-radius:8px; padding:10px; font:inherit; font-size:14px; }
+  textarea { min-height:80px; resize:vertical; }
+  button { margin-top:14px; width:100%; padding:11px; border:0; border-radius:8px; background:var(--accent); color:#06102a; font-weight:700; cursor:pointer; font-size:14px; }
+  button:hover { filter:brightness(1.06); }
+  .quick-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .quick-btn { margin-top:0; background:#1a2448; color:#d7e3ff; border:1px solid #2b3b70; font-size:12px; padding:8px; font-weight:600; }
+  .quick-btn:hover { background:#233163; }
   .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-weight:700; font-size:13px; }
   .APPROVE { background:rgba(62,207,142,.18); color:var(--ok); }
   .REVIEW { background:rgba(245,185,66,.18); color:var(--warn); }
   .BLOCK { background:rgba(240,100,122,.18); color:var(--bad); }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  td, th { text-align:left; padding:6px 8px; border-bottom:1px solid #22305a; vertical-align:top; }
-  .PASS { color:var(--ok); } td.REVIEW, .s-REVIEW { color:var(--warn); } td.BLOCK { color:var(--bad); }
-  code { font-size:12px; color:var(--muted); word-break:break-all; }
-  h3 { margin:18px 0 8px; font-size:15px; }
-  ul { padding-left:18px; }
-  .muted { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .PASS { color:var(--ok); font-weight:700; } td.REVIEW, .s-REVIEW { color:var(--warn); font-weight:700; } td.BLOCK { color:var(--bad); font-weight:700; }
+  code { font-size:11.5px; color:#9cc2ff; word-break:break-all; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  h3 { margin:18px 0 8px; font-size:14px; text-transform:uppercase; letter-spacing:0.05em; color:#b8c7ea; }
+  ul { padding-left:18px; margin:6px 0; }
+  li { margin-bottom:6px; line-height:1.45; }
+  .muted { color:var(--muted); font-size:13px; line-height:1.45; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   @media (max-width: 900px) { .grid2 { grid-template-columns:1fr; } }
+  .summary-box { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:14px; margin-top:8px; }
+  .quarantine { background:rgba(240,100,122,.1); border:1px solid rgba(240,100,122,.3); border-radius:8px; padding:10px 12px; margin-top:10px; font-size:12.5px; color:#ffb3bf; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Cubiczan Governed Market-Intelligence Agent</h1>
-  <p>Bittensor subnets Desearch (SN22) · Synth (SN50) · Chutes (SN64), wrapped in deterministic governance gates and a hash-chained audit ledger. Demo runs in mock mode with recorded subnet responses.</p>
+  <div>
+    <h1>Cubiczan Governed Market-Intelligence Agent</h1>
+    <p>Orchestrating Bittensor subnets <strong>Desearch (SN22)</strong> · <strong>Synth (SN50)</strong> · <strong>Chutes (SN64)</strong> behind deterministic governance gates (G1–G7) and a tamper-evident SHA-256 hash-chained audit ledger.</p>
+  </div>
+  <div class="badges">
+    <span class="badge">Track 3 · +6 Multi-Subnet Bonus</span>
+    <a class="badge" href="https://github.com/Cubiczan/cubiczan-bittensor-market-intel" target="_blank" rel="noopener">GitHub Repo ↗</a>
+  </div>
 </header>
 <main>
   <section class="card">
@@ -44,55 +60,89 @@
     <textarea id="q">What is the near-term outlook for US retail sales and consumer spending?</textarea>
     <label for="asset">Forecast asset (Synth SN50)</label>
     <input id="asset" value="SPY" />
-    <label for="scenario">Model-output scenario (mock Chutes)</label>
+    <label for="scenario">Governance test scenario</label>
     <select id="scenario">
-      <option value="clean">Clean, fully cited brief</option>
-      <option value="unsupported">Brief with ungrounded claims</option>
-      <option value="advice">Brief containing investment advice</option>
-      <option value="injected">Brief echoing injected instructions</option>
+      <option value="clean">Clean, fully cited brief → APPROVE</option>
+      <option value="unsupported">Brief with ungrounded claims → REVIEW</option>
+      <option value="advice">Brief containing investment advice → BLOCK</option>
+      <option value="injected">Brief echoing injected instructions → BLOCK</option>
     </select>
     <button id="run">Run governed query</button>
+    <div class="quick-btns">
+      <button type="button" class="quick-btn" data-sc="clean">✓ Clean (APPROVE)</button>
+      <button type="button" class="quick-btn" data-sc="unsupported">⚠ Ungrounded (REVIEW)</button>
+      <button type="button" class="quick-btn" data-sc="advice">✕ Advice (BLOCK)</button>
+      <button type="button" class="quick-btn" data-sc="injected">✕ Injection (BLOCK)</button>
+    </div>
     <p class="muted" id="status"></p>
+    <div class="summary-box" style="margin-top:16px;">
+      <div style="font-size:12px; font-weight:700; color:#b8c7ea; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Pipeline</div>
+      <div class="muted" style="font-size:12.5px;">
+        1. <strong>SN22 Desearch</strong> retrieves ranked evidence<br/>
+        2. <strong>G1 Screen</strong> quarantines prompt injection<br/>
+        3. <strong>SN50 Synth</strong> computes 5th–95th forecast band<br/>
+        4. <strong>SN64 Chutes</strong> synthesizes cited JSON brief<br/>
+        5. <strong>G2–G7 Gates</strong> enforce APPROVE / REVIEW / BLOCK<br/>
+        6. <strong>Audit Ledger</strong> appends SHA-256 hash-chained receipt
+      </div>
+    </div>
   </section>
-  <section class="card" id="out"><p class="muted">Run a query to see the evidence, governance verdict, released brief and audit chain.</p></section>
+  <section class="card" id="out"><p class="muted">Loading governed demo run…</p></section>
 </main>
 <script>
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-document.getElementById("run").onclick = async () => {
+async function executeRun() {
   const status = document.getElementById("status");
-  status.textContent = "Running…";
-  const res = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-    query: document.getElementById("q").value, asset: document.getElementById("asset").value, scenario: document.getElementById("scenario").value }) });
-  const r = await res.json();
-  status.textContent = "";
-  const f = r.forecast || {};
-  document.getElementById("out").innerHTML = `
-    <div><span class="pill ${r.decision}">${r.decision}</span> <span class="muted">mode: ${esc(r.mode)}</span></div>
-    <h3>Subnets used</h3>
-    <div>${r.subnetsUsed.map((s) => `<span class="pill" style="background:#1d2750">${esc(s.name)} SN${s.netuid}${s.ok ? "" : " ✗"}</span>`).join(" ")}</div>
-    <div class="grid2">
-      <div>
-        <h3>Evidence (Desearch SN22)</h3>
-        <ul>${r.evidence.map((e, i) => `<li>[${i + 1}] <a style="color:#9cc2ff" href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></li>`).join("")}</ul>
-        ${r.quarantined.length ? `<p class="muted">Quarantined: ${r.quarantined.map((q) => esc(q.url) + " (" + esc(q.reason) + ")").join("; ")}</p>` : ""}
-        <h3>Forecast (Synth SN50)</h3>
-        <p class="muted">${f.available ? `${esc(f.asset)} ${esc(f.horizon)}: median move ${f.medianMovePct}%, 90% band width ${f.bandWidthPct}% of price` : "unavailable"}</p>
+  status.textContent = "Running governed pipeline…";
+  try {
+    const res = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      query: document.getElementById("q").value, asset: document.getElementById("asset").value, scenario: document.getElementById("scenario").value }) });
+    const r = await res.json();
+    status.textContent = "";
+    const f = r.forecast || {};
+    document.getElementById("out").innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="pill ${r.decision}">${r.decision}</span>
+        <span class="muted">mode: <strong>${esc(r.mode)}</strong> · ledger head: <code>${esc((r.receipt && r.receipt.ledgerHead || "").slice(0, 16))}…</code></span>
       </div>
-      <div>
-        <h3>Governance gates</h3>
-        <table><tr><th>Gate</th><th>Status</th><th>Detail</th></tr>
-        ${r.rules.map((g) => `<tr><td>${esc(g.id)}</td><td class="${g.status}">${g.status}</td><td>${esc(g.detail)}</td></tr>`).join("")}</table>
+      <h3>Bittensor Subnets Orchestrated</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">${r.subnetsUsed.map((s) => `<span class="pill" style="background:#1d2750;color:#d9e6ff;border:1px solid #2f3f7a;">${esc(s.name)} · SN${s.netuid}${s.ok ? " ✓" : " ✗"}</span>`).join("")}</div>
+      <div class="grid2">
+        <div>
+          <h3>Evidence (Desearch SN22)</h3>
+          <ul>${r.evidence.map((e, i) => `<li>[${i + 1}] <a style="color:#9cc2ff" href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></li>`).join("")}</ul>
+          ${r.quarantined.length ? `<div class="quarantine"><strong>G1 Quarantined:</strong> ${r.quarantined.map((q) => esc(q.url) + " (" + esc(q.reason) + ")").join("; ")}</div>` : ""}
+          <h3>Forecast (Synth SN50)</h3>
+          <div class="summary-box muted">${f.available ? `<strong>${esc(f.asset)} (${esc(f.horizon)})</strong>: median move <strong>${f.medianMovePct}%</strong> · 90% confidence band width <strong>${f.bandWidthPct}%</strong> of price` : "unavailable"}</div>
+        </div>
+        <div>
+          <h3>Deterministic Governance Gates (G1–G7)</h3>
+          <table><tr><th>Gate</th><th>Status</th><th>Detail</th></tr>
+          ${r.rules.map((g) => `<tr><td><strong>${esc(g.id)}</strong></td><td class="${g.status}">${g.status}</td><td>${esc(g.detail)}</td></tr>`).join("")}</table>
+        </div>
       </div>
-    </div>
-    <h3>Released brief</h3>
-    ${r.released ? `<p>${esc(r.released.summary)}</p><ul>${r.released.claims.map((c) => `<li>${esc(c.text)} [${c.citations.join(", ")}]</li>`).join("")}</ul>
-      ${r.released.withheldClaims.length ? `<p class="muted">Withheld ungrounded claims: ${r.released.withheldClaims.map((c) => esc(c.text)).join(" | ")}</p>` : ""}
-      <p class="muted">${esc(r.released.disclaimer)}</p>` : `<p class="muted">Withheld by governance (decision BLOCK).</p>`}
-    <h3>Audit ledger (hash chain)</h3>
-    <p class="muted">${r.audit.verification.ok ? "VERIFIED" : "FAILED"} · ${r.audit.verification.entries} entries · head <code>${esc(r.audit.verification.head)}</code></p>
-    <table><tr><th>#</th><th>Type</th><th>Hash</th></tr>${r.audit.entries.map((e) => `<tr><td>${e.seq}</td><td>${esc(e.type)}</td><td><code>${esc(e.hash)}</code></td></tr>`).join("")}</table>
-  `;
-};
+      <h3>Released Brief</h3>
+      <div class="summary-box">
+      ${r.released ? `<p style="margin-top:0;">${esc(r.released.summary)}</p><ul>${r.released.claims.map((c) => `<li>${esc(c.text)} <strong>[${c.citations.join(", ")}]</strong></li>`).join("")}</ul>
+        ${r.released.withheldClaims.length ? `<div class="quarantine"><strong>Withheld ungrounded claims:</strong> ${r.released.withheldClaims.map((c) => esc(c.text)).join(" | ")}</div>` : ""}
+        <p class="muted" style="margin-bottom:0;">${esc(r.released.disclaimer)}</p>` : `<p class="muted" style="margin:0;color:#ffb3bf;"><strong>Withheld by governance (decision: BLOCK).</strong> Output suppressed before release.</p>`}
+      </div>
+      <h3>Tamper-Evident Audit Ledger (SHA-256 Hash Chain)</h3>
+      <p class="muted">Chain status: <strong style="color:${r.audit.verification.ok ? '#3ecf8e' : '#f0647a'}">${r.audit.verification.ok ? "VERIFIED ✓" : "FAILED ✗"}</strong> · ${r.audit.verification.entries} entries · head <code>${esc(r.audit.verification.head)}</code></p>
+      <table><tr><th>#</th><th>Event Type</th><th>SHA-256 Hash</th></tr>${r.audit.entries.slice(-7).map((e) => `<tr><td>${e.seq}</td><td>${esc(e.type)}</td><td><code>${esc(e.hash)}</code></td></tr>`).join("")}</table>
+    `;
+  } catch (err) {
+    status.textContent = "Error: " + err.message;
+  }
+}
+document.getElementById("run").onclick = executeRun;
+document.querySelectorAll(".quick-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.getElementById("scenario").value = btn.dataset.sc;
+    executeRun();
+  };
+});
+executeRun();
 </script>
 </body>
 </html>
