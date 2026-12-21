@@ -1,5 +1,9 @@
 node_modules/
 audit/
-*.jsonl
 .env
 .env.*
+docs/video-build/
+docs/deck-preview/
+docs/assets/
+docs/deck.html
+docs/demo-pitch-video.mp4
