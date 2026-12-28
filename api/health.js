@@ -1,6 +1,8 @@
+import { emitOtlpSpan, getHealthTelemetry, logEvent } from "../src/observability.js";
+
 export default function handler(req, res) {
-  return res.status(200).json({
-    status: "ok",
+  const t0 = Date.now();
+  const payload = {
     project: "Cubiczan Governed Market-Intelligence Agent",
     track: "Track 3: Build with Bittensor Subnets",
     subnets: [
@@ -11,5 +13,10 @@ export default function handler(req, res) {
     liveKeysConfigured: Boolean(
       process.env.DESEARCH_API_KEY && process.env.SYNTH_API_KEY && process.env.CHUTES_API_KEY
     ),
-  });
+    ...getHealthTelemetry("ok"),
+  };
+  const duration_ms = Date.now() - t0;
+  logEvent({ event: "health.check", route: "/api/health", status: 200, duration_ms });
+  emitOtlpSpan("GET /api/health", { "http.route": "/api/health", "http.status_code": 200 }, duration_ms);
+  return res.status(200).json(payload);
 }
